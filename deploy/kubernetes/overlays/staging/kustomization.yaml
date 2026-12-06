@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gzmn-staging
+resources:
+  - ../../base
+images:
+  - name: registry.digitalocean.com/chusa/gzmn-site
+    newName: registry.digitalocean.com/chusa/gzmn-site
+    newTag: replace-me
+patches:
+  - target:
+      kind: ConfigMap
+      name: gzmn-config
+    patch: |-
+      - op: replace
+        path: /data/APP_HOST
+        value: gzmn-staging.example.com
+      - op: replace
+        path: /data/ALLOWED_HOSTS
+        value: gzmn-staging.example.com
+  - target:
+      kind: HTTPRoute
+      name: gzmn
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: gzmn-staging.example.com
+      - op: replace
+        path: /spec/parentRefs/0/sectionName
+        value: gzmn-staging-https

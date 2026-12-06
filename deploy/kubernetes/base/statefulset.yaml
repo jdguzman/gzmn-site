@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: gzmn
+  labels:
+    app.kubernetes.io/name: gzmn
+spec:
+  serviceName: gzmn-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gzmn
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gzmn
+    spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: migrate
+          image: registry.digitalocean.com/chusa/gzmn-site:replace-me
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec", "bundle exec rails db:prepare"]
+          envFrom:
+            - configMapRef:
+                name: gzmn-config
+          env:
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: gzmn-secrets
+                  key: SECRET_KEY_BASE
+            - name: TURNSTILE_SITE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gzmn-secrets
+                  key: TURNSTILE_SITE_KEY
+                  optional: true
+            - name: TURNSTILE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gzmn-secrets
+                  key: TURNSTILE_SECRET_KEY
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: false
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: rails-storage
+              mountPath: /rails/storage
+      containers:
+        - name: web
+          image: registry.digitalocean.com/chusa/gzmn-site:replace-me
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: gzmn-config
+          env:
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: gzmn-secrets
+                  key: SECRET_KEY_BASE
+            - name: TURNSTILE_SITE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gzmn-secrets
+                  key: TURNSTILE_SITE_KEY
+                  optional: true
+            - name: TURNSTILE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gzmn-secrets
+                  key: TURNSTILE_SECRET_KEY
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: false
+          startupProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          volumeMounts:
+            - name: rails-storage
+              mountPath: /rails/storage
+      volumes:
+        - name: rails-storage
+          persistentVolumeClaim:
+            claimName: gzmn-data

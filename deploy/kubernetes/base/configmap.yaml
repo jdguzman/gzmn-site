@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gzmn-config
+data:
+  RAILS_ENV: production
+  RACK_ENV: production
+  PORT: "3000"
+  TURNSTILE_ENABLED: "true"
+  APP_HOST: gzmn.example.com
+  ALLOWED_HOSTS: gzmn.example.com

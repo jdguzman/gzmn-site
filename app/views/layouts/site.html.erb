@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111916">
+    <meta name="description" content="GZMN Limited is a full-service software consultancy. Bespoke web, desktop and mobile applications, AI-assisted development and infrastructure expertise backed by over 20 years of experience.">
+    <title>GZMN — Software, thoughtfully built.</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111916'/%3E%3Cpath d='M44 20H20v24h24V32H32' fill='none' stroke='%23d8fa72' stroke-width='7'/%3E%3C/svg%3E">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="stylesheet" href="/site/styles.css">
+    <% if Rails.configuration.x.turnstile_site_key.present? %>
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <% end %>
+  </head>
+  <body>
+    <%= yield %>
+    <script src="/site/script.js" defer></script>
+  </body>
+</html>

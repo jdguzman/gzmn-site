@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: registry.digitalocean.com/chusa/gzmn-site
+    newName: registry.digitalocean.com/chusa/gzmn-site
+    newTag: 20260930-admin-v2
+    digest: sha256:da1b708a212c90a90b191d94e324eb89ba802799308fc4a46ae6faa902267453
+patches:
+  - target:
+      kind: ConfigMap
+      name: gzmn-config
+    patch: |-
+      - op: replace
+        path: /data/APP_HOST
+        value: gzmn.io
+      - op: replace
+        path: /data/ALLOWED_HOSTS
+        value: gzmn.io,www.gzmn.io
+  - target:
+      kind: HTTPRoute
+      name: gzmn
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: gzmn.io
+      - op: add
+        path: /spec/hostnames/-
+        value: www.gzmn.io
+      - op: add
+        path: /spec/parentRefs/-
+        value:
+          name: shared
+          namespace: platform
+          sectionName: gzmn-www-https

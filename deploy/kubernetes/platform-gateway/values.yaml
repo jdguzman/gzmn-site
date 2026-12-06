@@ -1,0 +1,13 @@
+# Pass last in the dhub platform chart's complete production values-file set.
+# This adds only the two GZMN hosts; it does not replace existing CRM hosts.
+hosts:
+  gzmn:
+    enabled: true
+    hostname: gzmn.io
+    namespace: gzmn
+    issuer: letsencrypt-live
+  gzmn-www:
+    enabled: true
+    hostname: www.gzmn.io
+    namespace: gzmn
+    issuer: letsencrypt-live
